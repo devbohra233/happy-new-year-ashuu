@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDown, Heart, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { ArrowDown, Heart, Sparkles } from 'lucide-react'
 import CosmicBackdrop from './components/CosmicBackdrop'
 import OpeningScreen from './components/OpeningScreen'
 import PasswordLockScreen from './components/PasswordLockScreen'
@@ -15,35 +15,13 @@ import MoodBooster from './components/MoodBooster'
 import HappinessWishes2027 from './components/HappinessWishes2027'
 import FinalWowSurprise from './components/FinalWowSurprise'
 import GiftBoxSection from './components/GiftBoxSection'
-import PersonalizeDrawer from './components/PersonalizeDrawer'
 import { DEFAULT_CONTENT } from './data/defaultContent'
-
-const STORAGE_KEY = 'ny2027_personalized_content_v1'
 
 export default function App() {
   const [stage, setStage] = useState('opening') // 'opening' -> 'locked' -> 'unlocked'
   const entered = stage === 'unlocked'
-  const [drawerOpen, setDrawerOpen] = useState(false)
   const [burstTrigger, setBurstTrigger] = useState(0)
-  const [content, setContent] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY)
-      if (saved) {
-        return { ...DEFAULT_CONTENT, ...JSON.parse(saved) }
-      }
-    } catch {
-      // Ignore storage read errors
-    }
-    return DEFAULT_CONTENT
-  })
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(content))
-    } catch {
-      // Ignore storage quota errors (e.g., very large photos)
-    }
-  }, [content])
+  const content = DEFAULT_CONTENT
 
   const triggerFireworks = () => setBurstTrigger((n) => n + 1)
 
@@ -54,29 +32,6 @@ export default function App() {
   const handleUnlockSuccess = () => {
     setStage('unlocked')
     triggerFireworks()
-  }
-
-  const handleAddPhoto = (photo) => {
-    setContent((prev) => ({
-      ...prev,
-      photos: [photo, ...(prev.photos || [])],
-    }))
-  }
-
-  const handleRemovePhoto = (id) => {
-    setContent((prev) => ({
-      ...prev,
-      photos: (prev.photos || []).filter((p) => p.id !== id),
-    }))
-  }
-
-  const handleReset = () => {
-    setContent(DEFAULT_CONTENT)
-    try {
-      localStorage.removeItem(STORAGE_KEY)
-    } catch {
-      // ignore
-    }
   }
 
   return (
@@ -105,15 +60,6 @@ export default function App() {
             >
               <Sparkles size={15} color="#f4d38c" />
               <span>Fireworks</span>
-            </button>
-            <button
-              type="button"
-              className="icon-pill"
-              onClick={() => setDrawerOpen(true)}
-              title="Personalize names, messages, and signature"
-            >
-              <SlidersHorizontal size={15} />
-              <span>Personalize</span>
             </button>
           </div>
         </>
@@ -270,15 +216,6 @@ export default function App() {
           </motion.div>
         </section>
       </main>
-
-      {/* Personalization Drawer */}
-      <PersonalizeDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        content={content}
-        onChange={setContent}
-        onReset={handleReset}
-      />
     </>
   )
 }
